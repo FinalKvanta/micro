@@ -1,0 +1,36 @@
+### Gateway info
+GET http://localhost:8080/
+
+### List courses
+GET http://localhost:8080/api/courses
+
+### Add course
+POST http://localhost:8080/api/courses
+Content-Type: application/json
+
+{
+  "title": "Service Orchestration",
+  "category": "Operations",
+  "description": "Deployment and orchestration basics",
+  "durationHours": 4
+}
+
+### Submit progress
+POST http://localhost:8080/api/progress
+Content-Type: application/json
+
+{
+  "studentId": 101,
+  "courseId": 2,
+  "courseTitle": "Microservice Design Principles",
+  "score": 88
+}
+
+### Student progress
+GET http://localhost:8080/api/progress/101
+
+### Recent notifications
+GET http://localhost:8080/api/notifications/recent
+
+### Open in browser
+### http://localhost:8080/notifications/index.html

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notification Service Demo</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #f7fafc, #edf2f7);
+            color: #1a202c;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .hint {
+            margin-top: 0;
+            color: #4a5568;
+        }
+
+        #status {
+            display: inline-block;
+            margin: 12px 0;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: #edf2f7;
+        }
+
+        .connected {
+            background: #c6f6d5 !important;
+            color: #22543d;
+        }
+
+        .disconnected {
+            background: #fed7d7 !important;
+            color: #742a2a;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 16px 0 0;
+        }
+
+        li {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 20px rgba(31, 41, 55, 0.08);
+        }
+
+        .meta {
+            color: #718096;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Real-time Notifications</h1>
+    <p class="hint">Open this page via API Gateway: <code>http://localhost:8080/notifications/index.html</code></p>
+    <div id="status" class="disconnected">Disconnected</div>
+    <ul id="feed"></ul>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+<script>
+    const status = document.getElementById('status');
+    const feed = document.getElementById('feed');
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl('/hubs/notifications')
+        .withAutomaticReconnect()
+        .build();
+
+    function setConnected(value) {
+        status.textContent = value ? 'Connected' : 'Disconnected';
+        status.classList.toggle('connected', value);
+        status.classList.toggle('disconnected', !value);
+    }
+
+    function addMessage(data) {
+        const item = document.createElement('li');
+        item.innerHTML = `<div>${data.message}</div><div class="meta">event: ${data.eventId} | ${new Date(data.occurredAtUtc).toLocaleString()}</div>`;
+        feed.prepend(item);
+    }
+
+    connection.on('courseCompleted', addMessage);
+    connection.onreconnected(() => setConnected(true));
+    connection.onreconnecting(() => setConnected(false));
+    connection.onclose(() => setConnected(false));
+
+    connection.start()
+        .then(() => setConnected(true))
+        .catch(() => setConnected(false));
+</script>
+</body>
+</html>

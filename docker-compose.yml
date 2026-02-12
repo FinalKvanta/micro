@@ -1,0 +1,59 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  course-service:
+    build:
+      context: .
+      dockerfile: src/Services/CourseService/Dockerfile
+    container_name: course-service
+    restart: unless-stopped
+    ports:
+      - "7001:8080"
+
+  progress-service:
+    build:
+      context: .
+      dockerfile: src/Services/ProgressService/Dockerfile
+    container_name: progress-service
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "7002:8080"
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: src/Services/NotificationService/Dockerfile
+    container_name: notification-service
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "7003:8080"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/Gateway/ApiGateway/Dockerfile
+    container_name: api-gateway
+    restart: unless-stopped
+    depends_on:
+      - course-service
+      - progress-service
+      - notification-service
+    ports:
+      - "8080:8080"
